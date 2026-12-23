@@ -1,0 +1,87 @@
+FORENSIC REVIEW - Camera-Watch 4, Travel-Watch 3 and Phone Watcher 1 (Archangel lab, 23 December 2026)
+=====================================================================================================
+What this is: a check of the evidence side of the three camera tools against public good-practice guidance for
+digital video and picture evidence, what was missing, and what was built to close each gap. Plain English.
+
+The guidance used (public documents; read them for the detail):
+ - ACPO Good Practice Guide for Digital Evidence (UK, 4 principles): 1) do not change the original data; 2) anyone who
+   has to touch originals must be competent and able to explain what they did; 3) keep an audit trail of every step
+   that a third party could repeat; 4) the person in charge is responsible for following these rules.
+ - ISO/IEC 27037 (guidelines for identification, collection, acquisition and preservation of digital evidence):
+   evidence should be handled so it stays relevant, reliable and sufficient; record every action; verify copies with
+   hash values; keep a chain of custody; preserve the original.
+ - SWGDE (Scientific Working Group on Digital Evidence) best practices for digital video / image evidence: keep the
+   recording in its original (native) format, record the time offset of the system clock, hash the files at
+   acquisition, export with the information needed to play it, write down what you did, keep enhanced copies apart
+   from the originals and record how they were made.
+ - NIST: SHA-256 (FIPS 180-4) is an approved hash for showing a file is unchanged; digital signatures (FIPS 186)
+   show who made a list of hashes and that it was not altered.
+
+Important limit, said plainly: these tools are made for a home owner. They do NOT make anyone a certified examiner and
+cannot promise a court will accept the evidence. What they do is follow the same principles, so that the police can
+quickly check that what you hand them is complete, unchanged and honestly described.
+
+CHECKLIST                                                           LAPTOP (Camera/Travel)       PHONE WATCHER
+--------------------------------------------------------------------------------------------------------------------
+1  Originals kept unchanged, native format (no re-encoding)        BUILT: recorder files copied  BUILT: the phone's own
+                                                                    as saved (.mp4); read-only    .mp4/.webm and .jpg
+                                                                    in the package                kept byte for byte
+2  Fingerprint (SHA-256) taken the moment a recording is saved     BUILT (new)                   BUILT (new)
+3  Chain-of-custody log of every save, copy, view, export, share   BUILT: hash-chained log       BUILT: hash-chained log
+   where an edited or removed line shows                           (custody.jsonl)               (custody.jsonl)
+4  Copies verified against the original fingerprints               BUILT: each original checked  BUILT: each original
+                                                                    against its save-time hash    checked at export
+5  Every export copy verified where it lands (USB)                 BUILT (new): copy checked     Phone: VERIFY.html on
+                                                                    automatically, result logged  the receiving computer
+6  Signed manifest (who made the list of hashes, unaltered)        BUILT: RSA-2048 key made on   BUILT: ECDSA P-256 key
+                                                                    the PC, kept encrypted        made in the phone's
+                                                                                                  browser, cannot be read out
+7  Independent verify tool, plain English                          BUILT: VERIFY.bat/.ps1 and    BUILT: the same VERIFY
+                                                                    VERIFY.html in every package  files in every package
+8  Time source and clock offset recorded                           BUILT: Windows time sync +    BUILT: offset from the
+                                                                    internet clock difference     web host clock
+9  Frame-accurate times and file details (metadata report)         BUILT (new): METADATA.txt     BUILT (new): METADATA.txt
+                                                                    (start time, length, codec,   (clip start/end to the
+                                                                    size, frame rate, camera)     millisecond, size, fps)
+10 Enhanced copies kept apart and labelled with how they were made BUILT: enhanced/ folder +     BUILT: derived/ folder +
+                                                                    method in the manifest        method in the manifest
+11 Incident case: everything related gathered and locked           BUILT (new): /incident, menu  BUILT (new): Incident
+                                                                    74; same plate + possible     button; same plate +
+                                                                    same person from 90 days      possible same person
+12 Legal hold (never auto-deleted) and a deliberate release        BUILT (new)                   BUILT (new)
+13 Access control: a PIN to open the evidence, and a viewer log    BUILT (new): evidence PIN     BUILT (new): evidence PIN
+                                                                    (encrypted), views logged     (salted hash), views logged
+14 Examiner's notes, time-stamped and fingerprinted                BUILT (new): NOTES.txt        BUILT (new): NOTES.txt
+15 Chain-of-custody hand-over form                                 BUILT (new): HANDOVER-FORM    BUILT (new): HANDOVER-FORM
+16 Police summary: timeline, best pictures, why each item was      BUILT: SUMMARY.html (prints   BUILT: SUMMARY.html
+   flagged, "matches are hints, not identification"                 to PDF) + SUMMARY-English
+17 Free player and how to play / step frames                       BUILT (new): PLAYER.txt       BUILT (new): PLAYER.txt
+18 Bystander redaction for copies shared beyond the police,        BUILT (new): /blur, menu 74   BUILT (new): Blurred copy
+   unredacted original kept                                        option 10 (person kept clear) button (others blurred)
+19 Tamper and gap alarms on the recorder                           BUILT before: camera covered, BUILT: view changed
+                                                                    offline, recording gaps,      (moved/covered/dark),
+                                                                    power, time check             gaps logged, page-closed
+                                                                                                  message, unplugged (where
+                                                                                                  the phone allows)
+20 Off-device copy so evidence survives if the device is taken     BUILT before: red-alarm pack  BUILT: every alert's
+                                                                    to your channel               picture and clips go to
+                                                                                                  Travel Cam at once
+21 No identification claims; no online lookups                     KEPT: plates and faces are    KEPT
+                                                                    hints, nothing looked up
+
+STILL NOT POSSIBLE (said honestly)
+ - Telegram re-compresses pictures and videos, so a Telegram copy is not the original. The originals stay on the PC or
+   the phone; the fingerprint in each Telegram caption lets anyone see which original it came from.
+ - The phone can only keep what fits in its storage; ordinary clips are removed first when it is full (logged). Mark an
+   incident early so nothing you need ages out.
+ - An iPhone web page cannot read the battery and stops watching when the page leaves the screen. You get a message
+   when that happens, and the gap is written into the custody log.
+ - A trusted time stamp from an outside time-stamping authority is not used (the free ones need sending your file
+   fingerprints to an outside service). The clock check and the custody log are the time record instead.
+
+HOW TO USE IT FOR A REAL INCIDENT
+ 1. Mark the incident (laptop: menu 74 or /incident today 2pm to 3pm | short title; phone: Evidence, find the moment,
+    tap Incident). Add notes of what you saw.
+ 2. Make the police package (menu 74 option 4 or /export <case>; phone: Police package).
+ 3. Copy it to a USB stick (the laptop checks the copy for you). Run VERIFY: the last line must say ALL CHECKS PASSED.
+ 4. Fill in the hand-over form when you give it to the police, and keep the original device unchanged.

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify an evidence package</title>
+<style>body{font:16px/1.5 Arial,sans-serif;margin:24px;max-width:860px;color:#111}h1{font-size:22px}.ok{color:#0a7a2f}.bad{color:#b00020;font-weight:bold}.note{color:#555}
+#out div{padding:4px 0;border-bottom:1px solid #ddd}button,input{font:inherit;padding:8px}</style></head>
+<body>
+<h1>Verify an evidence package</h1>
+<p>This page works offline and sends nothing anywhere. Choose the package FOLDER (the unzipped folder that holds manifest.json). It checks
+1) the digital signature on manifest.json, 2) the SHA-256 fingerprint of every file, 3) the custody log chain, 4) SHA256SUMS.txt.</p>
+<p><input type="file" id="pick" webkitdirectory directory multiple></p>
+<div id="out"></div>
+<script>
+const out = document.getElementById('out');
+const say = (t, c = '') => { const d = document.createElement('div'); d.className = c; d.textContent = t; out.appendChild(d); };
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const sha = async buf => hex(await crypto.subtle.digest('SHA-256', buf));
+const shaText = s => sha(new TextEncoder().encode(s));
+const b64 = s => Uint8Array.from(atob(s.trim()), c => c.charCodeAt(0));
+document.getElementById('pick').onchange = async ev => {
+  out.textContent = ''; let ok = true; const bad = t => { ok = false; say('PROBLEM: ' + t, 'bad'); }, good = t => say('OK: ' + t, 'ok');
+  const files = {}; for (const f of ev.target.files) { const r = (f.webkitRelativePath || f.name).split('/'); r.shift(); files[r.join('/') || f.name] = f; }
+  const get = n => files[n];
+  if (!get('manifest.json')) { bad('manifest.json is not in this folder. Pick the package folder itself.'); return; }
+  const mbuf = await get('manifest.json').arrayBuffer(); const m = JSON.parse(new TextDecoder().decode(mbuf).replace(/^\uFEFF/, ''));
+  say('Case: ' + m.case.no + ' - ' + (m.case.title || '')); say('Made: ' + m.made.at + ' by ' + m.made.software + ' on ' + m.made.device, 'note');
+  try {
+    const k = JSON.parse(await get('public-key.jwk').text()); const sig = b64(await get('manifest.sig').text());
+    let v;
+    if (k.kty === 'RSA') v = await crypto.subtle.verify({ name: 'RSASSA-PKCS1-v1_5' }, await crypto.subtle.importKey('jwk', { kty: 'RSA', n: k.n, e: k.e, ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']), sig, mbuf);
+    else v = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: k.x, y: k.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']), sig, mbuf);
+    const fp = (await shaText(k.kty + '|' + (k.kty === 'RSA' ? k.n : k.x + '|' + k.y))).slice(0, 16);
+    v ? good('the signature on manifest.json is valid (signing key fingerprint ' + fp + '). The list of files and fingerprints has not been changed since it was signed.') : bad('the signature on manifest.json does NOT match. The manifest was changed after it was signed, or the key is not the one that signed it.');
+  } catch (e) { bad('the signature could not be checked: ' + e.message); }
+  let n = 0, rec = 0; const okBefore = ok;
+  for (const f of m.files) { n++; const x = get(f.file); if (!x) { bad(f.file + ' is missing.'); continue; } const h = await sha(await x.arrayBuffer());
+    if (h !== f.sha256) bad(f.file + ' has CHANGED: its fingerprint is ' + h + ', the manifest says ' + f.sha256 + '.');
+    else if (f.recorded_sha && f.recorded_sha !== h) bad(f.file + ' does not match the fingerprint taken when it was recorded (' + f.recorded_at + ').'); else if (f.recorded_sha) rec++; }
+  if (ok === okBefore) good(n + ' file(s): every fingerprint matches the signed manifest' + (rec ? ', and ' + rec + ' original(s) also match the fingerprint taken at the moment they were recorded' : '') + '.');
+  if (get('custody.jsonl')) {
+    let prev = null, i = 0, broken = false;
+    for (const line of (await get('custody.jsonl').text()).replace(/^\uFEFF/, '').split(/\r?\n/)) { if (!line.trim()) continue; i++; const c = JSON.parse(line); if (prev === null) prev = c.prev;
+      const calc = await shaText([c.prev, c.n, c.at, c.action, c.item, c.sha256, c.detail, c.device, c.software].join('|'));
+      if (c.prev !== prev || calc !== c.hash) { bad('custody log entry ' + c.n + ' (' + c.at + ') was changed or an entry before it was removed.'); broken = true; break; } prev = c.hash; }
+    if (!broken) good('custody log: ' + i + ' entries, every entry is linked to the one before (no entry changed or removed).');
+  }
+  if (get('SHA256SUMS.txt')) { let b = 0; for (const l of (await get('SHA256SUMS.txt').text()).split(/\r?\n/)) { const mm = l.match(/^([0-9a-f]{64})\s+(.+)$/); if (!mm) continue; const x = get(mm[2]); if (!x || await sha(await x.arrayBuffer()) !== mm[1]) { b++; bad(mm[2] + ' does not match SHA256SUMS.txt.'); } } if (!b) good('SHA256SUMS.txt matches every file it lists.'); }
+  say(ok ? 'RESULT: ALL CHECKS PASSED - the files are the same as when the package was made and signed.' : 'RESULT: PROBLEMS FOUND - see the lines marked PROBLEM.', ok ? 'ok' : 'bad');
+};
+</script>
+</body></html>

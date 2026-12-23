@@ -1,0 +1,15 @@
+HANDING THIS EVIDENCE TO THE POLICE
+===================================
+1. Do not open, edit, rename or re-save anything in the "originals" folder. Watching a copy is fine.
+2. Copy the WHOLE package folder (or the .zip) to a new USB stick. Keep your own copy too.
+3. Before you hand it over, double-click VERIFY.bat (Windows) or open VERIFY.html in a browser and pick
+   this folder. The last line must say: ALL CHECKS PASSED.
+4. Write the case number and the short fingerprint of the package (first 16 characters of the
+   manifest fingerprint shown by VERIFY) on the USB stick label or in your statement.
+5. Keep the device that recorded it (the laptop or the phone) unchanged, and do not delete the
+   recordings. The police may want to see the original device or take their own copy.
+6. Tell the officer: the files are the original recordings with SHA-256 fingerprints taken when they
+   were saved, a custody log of every copy and export, and a signed manifest; VERIFY checks all of it.
+7. Possible matches (face, build, clothes, number plate) in this package are HINTS from software,
+   not an identification. The video is the record.
+8. Ask for a receipt or the police reference number, and note who you gave it to, when, and where.

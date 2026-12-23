@@ -1,0 +1,6 @@
+Phone Watcher uses these free, open-source parts (kept unchanged in vendor\ and models\):
+- TensorFlow.js 4.22, COCO-SSD (ssdlite_mobilenet_v2) and PoseNet (MobileNetV1) - Google, Apache License 2.0
+- @tensorflow-models/pose-detection - Google, Apache License 2.0
+- face-api (@vladmandic/face-api) with its tiny face finder, landmarks and face description models - MIT License
+- ONNX Runtime Web 1.20 - Microsoft, MIT License
+- Plate models (copied from your laptop by the setup, if present): open-image-models plate finder and fast-plate-ocr reader - MIT License
