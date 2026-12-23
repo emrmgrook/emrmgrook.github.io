@@ -27,7 +27,7 @@ async function init() {
   $('ver').textContent = 'v' + VERSION;
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
   tg.onLog(t => log(t, 'alert'));
-  await takeSetupLink();
+  try { await takeSetupLink(); } catch (e) { log('Set-up link problem: ' + (e.message || e)); }   // never stop the page loading
   const b = await tg.loadBot(); showBot(b);
   for (const k of ['place', 'voiceText']) { $('s_' + k).value = S[k]; $('s_' + k).onchange = e => saveS(k, e.target.value); }
   for (const k of ['audio', 'clips', 'voice', 'lowPower', 'kids', 'faces', 'plates', 'sounds']) if ($('s_' + k)) { $('s_' + k).checked = !!S[k]; $('s_' + k).onchange = e => { saveS(k, e.target.checked); if (k === 'lowPower') setDim(e.target.checked && st.running); } }
@@ -57,18 +57,18 @@ async function takeSetupLink() {
   if (p.get('k')) await tg.setToken(p.get('k'));
   if (p.get('c')) tg.setChat(p.get('c'));
   if (p.get('p')) saveS('place', p.get('p'));
-  status('Set up from your laptop: bot key saved (locked on this phone) and the Travel Cam channel is set.');
+  status('Set up from your laptop: bot key saved (locked on this phone) and the Travel Phone Watch channel is set.');
 }
 function showBot(b) { $('t_state').textContent = (b.hasToken ? 'Bot key: saved (locked on this phone). ' : 'Bot key: not set. ') + (b.chat ? 'Channel: ' + b.chat : 'Channel: not set.'); $('t_chat').value = b.chat || ''; }
 async function findChannel() {
   const box = $('chlist'); box.textContent = 'Looking...';
   try {
     const v = $('t_token').value.trim(); if (v) { await tg.setToken(v); $('t_token').value = ''; }
-    const list = await tg.findChannels(); box.textContent = list.length ? '' : 'No channel seen yet. Post "hello" in Travel Cam, then tap Find again.';
+    const list = await tg.findChannels(); box.textContent = list.length ? '' : 'No channel seen yet. Post \"hello\" in Travel Phone Watch, then tap Find again.';
     for (const c of list) { const b = document.createElement('button'); b.textContent = c.title + '  (' + c.id + ')'; b.onclick = () => { tg.setChat(c.id); showBot({ hasToken: true, chat: c.id }); box.textContent = ''; }; box.appendChild(b); }
   } catch (e) { box.textContent = 'Could not ask Telegram: ' + (e.message || e) + '. You can type the channel ID instead.'; }
 }
-async function testSend() { const r = await tg.send('sendMessage', { text: 'Phone Watcher is connected' + (S.place ? ' (' + S.place + ')' : '') + '. Alerts from this phone come here.' }, null, '', '', false); $('t_state').textContent = 'Test: ' + r; }
+async function testSend() { const r = await tg.send('sendMessage', { text: 'Phone Watcher is connected' + (S.place ? ' (' + S.place + ')' : '') + '. Alerts from this phone come here.' }, null, '', '', false); $('t_state').textContent = r === 'no-bot' ? ('Test: no bot on this phone yet (' + (tg.hasToken() ? 'bot key saved' : 'bot key missing') + ', ' + (tg.getChat() ? 'channel set' : 'channel missing') + '). On the laptop run Show-Phone-QR, scan it with the iPhone camera and open the link in Safari, then use this page in Safari.') : 'Test: ' + r; }
 
 // ---------------- watching ----------------
 async function start() {

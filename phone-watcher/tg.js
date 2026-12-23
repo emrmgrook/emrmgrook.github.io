@@ -45,7 +45,8 @@ export async function readSecret(name) {
 export async function forgetSecret(name) { await idb.del('secrets', name); }
 
 let token = '', chat = '';
-export async function loadBot() { token = await readSecret('bot'); chat = localStorage.getItem('pw_chat') || ''; return { hasToken: !!token, chat }; }
+export async function loadBot() { token = (await readSecret('bot').catch(() => '')) || token;   // keep a key already in memory if the phone would not store it
+  chat = localStorage.getItem('pw_chat') || ''; return { hasToken: !!token, chat }; }
 export function setChat(c) { chat = (c || '').trim(); localStorage.setItem('pw_chat', chat); }
 export function getChat() { return chat; }
 export function hasBot() { return !!(token && chat); }
@@ -105,7 +106,8 @@ export async function findChannels(tok) {
   }
   return [...seen].map(([id, title]) => ({ id, title }));
 }
-export async function setToken(t) { token = (t || '').trim(); if (token) await saveSecret('bot', token); }
+export async function setToken(t) { token = (t || '').trim(); if (token) { try { await saveSecret('bot', token); } catch (e) { console.warn('bot key kept for this visit only: ' + (e.message || e)); } } }
+export function hasToken() { return !!token; }
 export async function testBot() {
   const r = await fetch(API() + 'getMe'); const j = await r.json(); if (!j.ok) throw new Error(j.description || 'bad bot key');
   return j.result.username;
