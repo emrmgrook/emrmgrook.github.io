@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" id="vp" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>if(localStorage.getItem("ss.desk")!=="0"){document.getElementById("vp").content="width=1280,viewport-fit=cover";document.documentElement.className="desk"}</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Scam-Shield"><meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css">
+<title>Scam-Shield - learn, check, defend, report</title>
+</head><body>
+<header><h1>Scam-Shield</h1><span id="ver"></span><span class="grow"></span><button id="deskBtn">Phone view</button></header>
+<nav id="tabs">
+  <button data-t="home" class="on">Home</button><button data-t="guide">Guide</button><button data-t="brain">Scam Brain</button><button data-t="check">Check a message</button><button data-t="learn">Learn</button><button data-t="investigate">Investigate</button><button data-t="shop">Shop check</button><button data-t="email">Email forensics</button><button data-t="protect">Protect me</button><button data-t="shield">Shield phone</button><button data-t="exposure">What they took</button><button data-t="calls">Call check</button><button data-t="call">On a call</button>
+  <button data-t="quiz">Practice</button><button data-t="victim">Help someone</button><button data-t="report">Report</button><button data-t="community">Community</button><button data-t="saved">Saved</button>
+</nav>
+<main>
+<section id="home" class="tab on">
+  <p class="lead">Your scam shield. Tap a button. Everything runs on this phone, no login.</p>
+  <div id="hero">
+    <button id="heroLink" class="herobtn hl1">Is this link or shop safe?<span>Paste it and I check it before you go</span></button>
+    <button id="heroGuide" class="herobtn hl2">What do I do?<span>Scam messages, ads &amp; staying hidden</span></button>
+  </div>
+  <div id="homeGrid"></div>
+  <div class="card warn" id="oneRule"></div>
+</section>
+
+<section id="protect" class="tab">
+  <h2>Protect me (hide my IP and device)</h2>
+  <p>While you deal with a scammer, keep yourself hidden. A scammer can only find your location or reach your device if you open their link or install something, so the rule is simple: stay masked and never tap their link.</p>
+  <div class="card">
+    <b>1. Mask yourself in layers (mask on top of mask)</b>
+    <p class="small">One mask can be peeled back. A <b>chain</b> of masks can't: each layer only knows the one next to it, never your real address. This is exactly what Tor does, and you stack a VPN under it.</p>
+    <div class="layers">
+      <div class="lrow"><span class="lnum">You</span><span class="ltxt">your real IP + device (never leaves home)</span></div>
+      <div class="larr">&#8595;</div>
+      <div class="lrow l1"><span class="lnum">Layer 1</span><span class="ltxt"><b>VPN</b> - hides your home IP from everything</span></div>
+      <div class="larr">&#8595;</div>
+      <div class="lrow l2"><span class="lnum">Layers 2-4</span><span class="ltxt"><b>Tor / Onion browser</b> - 3 relays, each only knows the next</span></div>
+      <div class="larr">&#8595;</div>
+      <div class="lrow lend"><span class="lnum">Site</span><span class="ltxt">sees only the last Tor relay - not you</span></div>
+    </div>
+    <p class="small"><b>On your phone, free, no Docker, set up once:</b></p>
+    <ol class="small">
+      <li>Turn on a <b>reputable VPN</b> (layer 1). Leave it on whenever you engage a scammer.</li>
+      <li>Install the free <b>Onion Browser</b> (Tor) from the App Store - one install, no weekly re-signing. Open scam links <b>in that</b>, never in Safari. That adds layers 2-4 on top of the VPN automatically.</li>
+      <li>Give only decoy details. Never your real name, card, bank or codes.</li>
+    </ol>
+    <p class="small">VPN + Tor = four masks, the level journalists and activists use. More than that just slows you down without making you safer, so this is the real maximum, not a single flimsy layer.</p>
+    <div class="row"><button id="ipBtn" class="go">Check my IP now</button></div>
+    <div id="ipOut" class="out"></div>
+    <p class="small">On your PC, the Scam-Shield department does the same chain with Docker: VPN on, then Start-Masking.bat for Tor, and Masking-Layers.bat shows every layer.</p>
+  </div>
+  <div class="card">
+    <b>2. Never let them in</b>
+    <ul>
+      <li>Don't tap their links or open their files on your phone.</li>
+      <li>Don't install any app they ask you to, and never allow remote access.</li>
+      <li>Give only decoy details, never your real name, card, bank or codes.</li>
+    </ul>
+    <div class="row"><button id="protShield">Open Shield phone checklist</button></div>
+  </div>
+  <div class="card">
+    <b>3. Trace a number they gave you</b>
+    <p class="small">See which country (and Australian state) a number belongs to.</p>
+    <div class="row"><input id="pnNum" placeholder="e.g. +61 2 1234 5678 or +1 415..."><button id="pnGo" class="go">Where's it from</button></div>
+    <div id="pnOut" class="out"></div>
+  </div>
+  <p class="small">To trace their links, accounts and wallets, use Investigate. The honest limit: a live phone call's real number can only be unmasked by the carrier, for the police.</p>
+</section>
+
+<section id="guide" class="tab">
+  <h2>What do I do? (quick guide)</h2>
+  <p class="small">Always on your phone, no internet needed. Three situations, and the truth about staying hidden.</p>
+
+  <div class="card">
+    <b>A scammer messages me (text, email, Telegram, "find me on this app")</b>
+    <ol>
+      <li>Don't reply yet. Don't tap any link.</li>
+      <li>Paste the message into <b>Scam Brain</b> - it names the scam and what they're after.</li>
+      <li>If you want to look, do it masked (see "Stay hidden" below) and give only decoy details.</li>
+      <li>When they send a link, account, wallet or photo, run <b>Investigate</b> to pull their country and details.</li>
+    </ol>
+    <p class="small">The "someone wants to say hi, find me on Telegram" opener is a romance-investment scam. There's no real person waiting - they want your money or your details.</p>
+  </div>
+
+  <div class="card">
+    <b>A YouTube / app ad link - is the product real?</b>
+    <ol>
+      <li>Don't tap the ad on your phone. If the product interests you, search its name yourself instead.</li>
+      <li>If you can get the link, paste it into <b>Shop check</b> - it inspects it without your phone visiting it.</li>
+      <li>Just loading a page won't hack an up-to-date iPhone. The trap is the page asking for your card or telling you to install an app or "profile" - never do either.</li>
+    </ol>
+    <p class="small">"Beautiful women are messaging", "90% off today only", "touched by God" - these ad styles lead to fake shops, subscriptions or dating traps. No real product.</p>
+  </div>
+
+  <div class="card">
+    <b>Stay hidden (mask on top of mask)</b>
+    <ul>
+      <li><b>Your MAC address can never be seen by a website</b> - it never leaves your home network. Nothing to protect there.</li>
+      <li><b>VPN</b> hides your home IP (layer 1). Leave it on when you engage a scammer.</li>
+      <li><b>Onion / Tor browser</b> (free, one install) adds 3 more layers on top. Open scam links in it, not Safari.</li>
+      <li>VPN + Tor = four masks, the professional maximum. See the full steps in <b>Protect me</b>.</li>
+    </ul>
+  </div>
+
+  <div class="card warn">
+    <b>If you already tapped or gave something</b>
+    <p class="small">Go to <b>What they took</b>, tick what they got, and it gives you the lock-down list, most urgent first. Then <b>Report</b> for Scamwatch, IDCARE and your bank.</p>
+  </div>
+</section>
+
+<section id="brain" class="tab">
+  <p><b>The Scam Brain.</b> Paste anything a scammer sent you - a text, an email, a shop page, or type what they said on a call - and it works out the scam, what they're really doing, and exactly what to do. It runs entirely on your phone. Nothing is sent anywhere, it needs no internet and no sign-in, and it keeps working forever.</p>
+  <textarea id="brIn" rows="6" placeholder="Paste the message / email / what they said, or a shop page..."></textarea>
+  <div class="row"><button id="brGo" class="go">Tell me what this is</button><button id="brLog">Log this scam (teach it)</button></div>
+  <div id="brOut" class="out"></div>
+</section>
+<section id="check" class="tab">
+  <p>Paste a text, an email, or what a caller said. It checks it against the common scam signs. (It stays on your phone.)</p>
+  <label class="small">If it's an email, the sender address (helps a lot): <input id="chkSender" placeholder="e.g. security@paypa1-support.com"></label>
+  <textarea id="chkIn" rows="6" placeholder="Paste the message here..."></textarea>
+  <div class="row"><button id="chkGo" class="go">Check it</button><button id="chkSave">Save it</button></div>
+  <div id="chkOut" class="out"></div>
+</section>
+
+<section id="learn" class="tab"><div id="learnBox"></div></section>
+
+<section id="investigate" class="tab">
+  <p>Paste everything the scammer sent you (the full text, the email with its headers, the link, the account or wallet they gave, your call notes). It pulls out every number, account, wallet, domain and address they used, traces each to its public owner, and shows their playbook. It never touches their device; it only reads what you paste and public records.</p>
+  <textarea id="invIn" rows="7" placeholder="Paste the scam message / email source / call notes here..."></textarea>
+  <div class="row"><button id="invGo" class="go">Investigate</button><button id="invSave">Save case</button></div>
+  <div id="invOut" class="out"></div>
+  <h2>Your own exposure (Optus, Medibank and other breaches)</h2>
+  <p class="small">Check what of your data is already out there, and get told if it turns up again. You type your email on their site, not here.</p>
+  <div id="expBox"></div>
+</section>
+<section id="calls" class="tab">
+  <p>Type or paste a phone number (the one that rang, or the one in a voicemail). It tells you what the number is and whether it leans genuine or spam. It can't watch your calls - Apple doesn't allow that - it checks a number you give it, against your own trusted list.</p>
+  <div class="row"><input id="callNum" placeholder="e.g. 08 8xxx xxxx, 04xx xxx xxx, or No Caller ID"></div>
+  <div class="row"><label class="small"><input type="checkbox" id="ctxVm" style="width:auto"> they left a voicemail</label><label class="small"><input type="checkbox" id="ctxExp" style="width:auto"> I was expecting a call</label><label class="small"><input type="checkbox" id="ctxMoney" style="width:auto"> they asked for money / a code / access</label></div>
+  <div class="row"><button id="callGo" class="go">Check number</button><button id="callAdd">Save as trusted</button></div>
+  <div id="callOut" class="out"></div>
+  <h2>Unknown or private call? Judge the caller</h2>
+  <p class="small">You can't save a number you don't know, so judge by what they did. Answer what you remember (or play the voicemail first).</p>
+  <div id="ukCard" class="card"></div>
+  <div class="card" id="vmTip"></div>
+  <h2>Why genuine calls sometimes got silenced</h2>
+  <div class="card" id="silenceTip"></div>
+  <h2>Your trusted numbers</h2>
+  <p class="small">Save the real numbers you want to always trust (hospital main line, your ward, work, local police, family). Also add them to your iPhone Contacts, then "Silence Unknown Callers" will let them ring through.</p>
+  <div class="row"><input id="tName" placeholder="Name (e.g. Hospital switchboard)"><input id="tNum" placeholder="Number"></div>
+  <div class="row"><button id="tAdd">Add</button></div>
+  <div id="trustedList" class="out"></div>
+  <h2>Nuisance-call log &amp; ACMA complaint</h2>
+  <p class="small">You're registered, so log each telemarketer and build a complaint ACMA can act on. Blocking still matters: turn on Silence Unknown Callers and your carrier's filter (above).</p>
+  <div class="row"><input id="ncNum" placeholder="Number (or leave blank if withheld)"><input id="ncCo" placeholder="Company / who they claimed"></div>
+  <div class="row"><input id="ncAbout" placeholder="What they were selling"><label class="small"><input type="checkbox" id="ncStop" style="width:auto"> I asked them to stop</label></div>
+  <div class="row"><button id="ncAdd" class="go">Log this call</button><button id="ncBuild">Build ACMA complaint</button></div>
+  <div id="ncList" class="out"></div>
+  <pre id="ncOut" class="card" style="white-space:pre-wrap;display:none"></pre>
+  <h2>Unwanted sales calls (telemarketers)</h2>
+  <div class="card" id="salesCard"></div>
+  <h2>Spoofed calls (a local number that isn't)</h2>
+  <div class="card" id="spoofCard"></div>
+</section>
+<section id="shop" class="tab">
+  <p>Reached a shop from a YouTube ad or a link and want to know if it's real before you pay? Paste its web address. It checks the address, looks up how old the site is (public records), and if you paste the page text it also reads it for scam-shop signs. Just looking at a page is safe - the risk is only if you pay or type details.</p>
+  <input id="shUrl" type="text" placeholder="Paste the shop's web address (from the browser bar)">
+  <textarea id="shPage" rows="4" placeholder="Optional: paste the page text (prices, 'about', contact, payment) for a deeper check"></textarea>
+  <div class="row"><button id="shGo" class="go">Check this shop</button><button id="shSave">Save</button></div>
+  <div id="shOut" class="out"></div>
+  <h2>Did it get anything from me?</h2>
+  <div id="shGot"></div>
+  <div class="row"><button id="shGotGo">What should I do?</button></div>
+  <div id="shGotOut" class="out"></div>
+</section>
+<section id="email" class="tab">
+  <p>Paste the FULL email source (in Gmail: open the email &gt; the three dots &gt; "Show original" &gt; copy it all; in Mail: forward it to yourself as attachment, or use "View Source"). It reads the hidden headers and tells you where the email REALLY came from and whether the sender was forged.</p>
+  <textarea id="emIn" rows="7" placeholder="Paste the full email source (headers + body)..."></textarea>
+  <div class="row"><button id="emGo" class="go">Unmask the source</button><button id="emSave">Save</button></div>
+  <div id="emOut" class="out"></div>
+</section>
+<section id="shield" class="tab">
+  <p>A guided pass to close the doors scammers use. Tick each as you turn it on. Watching a video or opening an email can't hack you by itself - the danger is the next tap, so these protect that.</p>
+  <div id="shieldOut" class="out"></div>
+  <div id="shieldList"></div>
+</section>
+<section id="exposure" class="tab">
+  <p>If a scammer got something from you, tick what they got (or what was in a breach). It gives you the exact lock-down list, urgent things first.</p>
+  <div id="expItems"></div>
+  <div class="row"><button id="expGo" class="go">Make my lock-down list</button></div>
+  <div id="expPlan" class="out"></div>
+  <h2>Check what's already out there</h2>
+  <div id="expLinks"></div>
+</section>
+<section id="call" class="tab">
+  <h2>If someone rings or messages you about money</h2>
+  <div id="callBox"></div>
+  <h2>Decision helper</h2>
+  <div id="decide" class="card"></div>
+</section>
+
+<section id="quiz" class="tab">
+  <p>Ten real-looking messages. For each, tap Scam or Safe. You'll see why after each one.</p>
+  <div id="quizBox"></div>
+  <div class="row"><button id="quizReset">Start again</button></div>
+  <div id="quizOut" class="out"></div>
+</section>
+
+<section id="victim" class="tab">
+  <div class="card warn" id="vConsent"></div>
+  <div id="victimBox"></div>
+</section>
+
+<section id="report" class="tab">
+  <h2>Report this scam - report it everywhere</h2>
+  <p class="small">Sends it into the public and official record. <b>7226</b> is Australia's official scam-SMS line (run by the telcos - Telstra, Optus, TPG - and ACMA together), so one report reaches the phone companies. Reporting is what gets a number or account shut down.</p>
+  <div class="card">
+    <div class="row"><input id="rpNum" placeholder="Their number (e.g. +61 404 078 547)"></div>
+    <textarea id="rpMsg" rows="2" placeholder="What the message / text said (paste it)"></textarea>
+    <p class="small"><b>Official (Australia):</b></p>
+    <div class="row"><button id="rpSms" class="go">Report the text to 7226</button><button id="rpSw">Scamwatch</button><button id="rpCyber">ReportCyber (police)</button></div>
+    <p class="small"><b>Report on the platform it came from:</b></p>
+    <div class="row"><input id="rpTg" placeholder="Telegram handle, e.g. @CSR_Monica1459"><button id="rpTgGo">Open &amp; report on Telegram</button></div>
+    <div class="row"><button id="rpFb">Report on Facebook / Instagram</button><button id="rpPub">See &amp; report this number publicly</button></div>
+    <div id="rpRepOut" class="out"></div>
+    <p class="small">Each button opens the real report channel on your phone, filled in - you just hit send. An app can't silently post to a government or platform database (that needs their form, with a CAPTCHA), so this is the closest to one tap there is, and it's the real thing. Report it wherever it came from: a text to 7226, a Telegram account to Telegram, a Facebook message to Facebook.</p>
+  </div>
+  <h2>Who to report to (Australia)</h2>
+  <div id="reportBox"></div>
+  <h2>Report pack</h2>
+  <p class="small">Fills a short report you can read out or copy when you report. Add the scam message from "Check" and it's included.</p>
+  <textarea id="rpStory" rows="4" placeholder="What happened, in your own words"></textarea>
+  <div class="row"><button id="rpGo" class="go">Make report</button><button id="rpShare">Share / copy</button></div>
+  <pre id="rpOut" class="card" style="white-space:pre-wrap"></pre>
+</section>
+
+<section id="community" class="tab">
+  <p>A short talk or flyer to help your family and community (with their permission). Tap "Make flyer" for a page you can show or print.</p>
+  <div id="commBox"></div>
+  <div class="row"><button id="commFlyer" class="go">Make flyer (PDF)</button></div>
+</section>
+
+<section id="saved" class="tab">
+  <input id="sFind" placeholder="search saved"><div class="row"><button id="sGo">Search</button></div>
+  <div id="savedList" class="out"></div>
+</section>
+</main>
+<script src="data.js"></script><script src="core.js"></script><script src="investigate.js"></script><script src="calls.js"></script><script src="forensics.js"></script><script src="shops.js"></script><script src="brain.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
