@@ -1,0 +1,38 @@
+# Ad Shield: rebuilds the block lists every day for Mic's Cloudflare filter (Archangel lab, 25 Dec 2026).
+# The lists go to the "adlists" branch, which is replaced each time, so the website itself is never touched.
+name: Ad Shield lists
+on:
+  schedule:
+    - cron: '23 17 * * *'   # 3:53 AM Adelaide time
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/adlists-build.mjs', '.github/workflows/adlists.yml']
+permissions:
+  contents: write
+concurrency: adlists
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the lists
+        run: node tools/adlists-build.mjs out
+      - name: Publish to the adlists branch
+        run: |
+          cd out
+          git init -q -b adlists
+          git config user.name "Ad Shield"
+          git config user.email "adshield@users.noreply.github.com"
+          git add s
+          git commit -q -m "Ad Shield lists $(date -u +%F)"
+          SHA=$(git rev-parse HEAD)
+          node -e "const c=require('./counts.json');require('fs').writeFileSync('meta.json',JSON.stringify({sha:process.argv[1],...c}))" "$SHA"
+          git add meta.json
+          git commit -q -m "Ad Shield meta $(date -u +%F)"
+          git push -q --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" adlists
+          cat meta.json

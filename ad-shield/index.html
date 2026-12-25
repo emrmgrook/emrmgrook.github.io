@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ad Shield</title><meta name="description" content="Archangel Ad Shield: blocks ads, trackers, scams and fake shops on iPhone, iPad and laptop.">
+<style>
+body{font:17px/1.5 -apple-system,Segoe UI,sans-serif;margin:0;background:#f4f6f8;color:#16202a}
+main{max-width:760px;margin:auto;padding:16px}section{background:#fff;border-radius:14px;padding:14px 18px;margin:14px 0;box-shadow:0 1px 3px #0001}
+h1{font-size:28px;margin:10px 0 4px}h2{font-size:20px;margin:0 0 8px}.s{color:#566;font-size:15px}
+input{font-size:16px;padding:9px;border:1px solid #c9d2dc;border-radius:9px;width:62%}button{background:#0b63ce;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:16px}
+a.btn{display:inline-block;background:#0b63ce;color:#fff;border-radius:10px;padding:10px 14px;text-decoration:none}
+li{margin:4px 0}#res{font-weight:600}
+</style></head><body><main>
+<h1>Ad Shield</h1>
+<p class="s">Archangel lab's own ad, tracker and scam blocker for the iPhone, iPad and laptop. It runs online on a free Cloudflare account, so it keeps working while the laptop is off. The block lists are rebuilt every day here on GitHub.</p>
+
+<section><h2>Is a website blocked?</h2>
+<input id="d" placeholder="for example doubleclick.net" autocapitalize="none" autocorrect="off"> <button id="go">Check</button>
+<p id="res"></p><p class="s" id="lists">Loading the lists...</p></section>
+
+<section><h2>What it blocks</h2><ul>
+<li><b>Ads and trackers</b> in every app and website, on Wi-Fi and mobile data</li>
+<li><b>Pop-up ads</b>, <b>scams, phishing and malware</b>, <b>fake shops</b></li>
+<li><b>Hidden trackers</b> that hide behind a shop's own address (most paid blockers miss these)</li>
+<li><b>Strict</b> mode also blocks Apple's own tracking. <b>Kids</b> mode also blocks gambling and adult websites, VPN and proxy tricks, and forces safe search on Google, Bing, DuckDuckGo and YouTube</li>
+<li>Banks, government, Apple updates and sign-in are never blocked</li>
+<li>Its own page shows what was blocked today, with Pause, Allow and Block buttons</li></ul></section>
+
+<section><h2>Install on an iPhone or iPad</h2><ol>
+<li>On the laptop, run <b>Ad-Shield-Phone.bat</b> (in the lab's Ad-Shield folder). A QR code opens.</li>
+<li>Point the iPhone or iPad camera at it and tap the link. The link is private, so it is not on this public page.</li>
+<li>Press <b>Install Standard</b> (or <b>Install Kids</b> on a child's iPad), then open <b>Settings</b>, tap <b>Profile Downloaded</b>, then <b>Install</b>.</li>
+<li>To remove it: Settings, General, VPN and Device Management, Ad Shield, Remove.</li></ol></section>
+
+<section><h2>YouTube and website ads inside Safari</h2>
+<p>YouTube sends its ads from the same place as the videos, so no address filter (paid or free) can remove them without breaking YouTube. For Safari, add the free <b>uBlock Origin Lite</b> as well: it removes ads inside the page.</p>
+<p><a class="btn" href="https://apps.apple.com/app/id6745342698">uBlock Origin Lite on the App Store</a></p>
+<p class="s">Then: Settings, Apps, Safari, Extensions, uBlock Origin Lite, turn it on and allow all websites. Watch YouTube in Safari rather than the YouTube app: ads inside the YouTube app cannot be removed by any blocker on an iPhone.</p></section>
+
+<section><h2>On the laptop</h2><p class="s">The laptop has its own filter running on it: DNS-Blocker-On.bat (Scam-Shield folder) blocks ads, trackers, scams and fake shops for the whole PC, and Browser-AdBlock-On.bat (Ad-Shield folder) puts uBlock Origin into Firefox, Edge and Chrome for YouTube and website ads.</p></section>
+</main>
+<script>
+const API = 'https://adshield.emrmgrook.workers.dev';
+const res = document.getElementById('res'), box = document.getElementById('d');
+async function check() { const d = box.value.trim(); if (!d) return; res.textContent = 'Checking...'; try { const r = await (await fetch(API + '/check?d=' + encodeURIComponent(d))).json(); res.textContent = r.say; } catch (e) { res.textContent = 'Ad Shield did not answer (' + e.message + ').'; } }
+document.getElementById('go').onclick = check; box.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
+const NAMES = { a: 'Ads and trackers', p: 'Pop-up ads', t: 'Scams, phishing and malware', f: 'Fake shops', n: 'Apple tracking', g: 'Gambling', x: 'Adult websites', b: 'VPN and proxy tricks' };
+fetch(API + '/status').then((r) => r.json()).then((j) => { const l = document.getElementById('lists'); if (!j.lists) { l.textContent = 'The lists are being built by GitHub (first time takes up to a day).'; return; }
+  l.innerHTML = 'Lists built ' + new Date(j.lists.built).toLocaleString('en-AU') + ':<br>' + Object.entries(j.lists.counts).map(([c, n]) => (NAMES[c] || c) + ': ' + n.toLocaleString('en-AU')).join('<br>'); }).catch(() => { document.getElementById('lists').textContent = 'Ad Shield is not online yet.'; });
+</script></body></html>
