@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>PI Field</title>
+<style>
+body{font-family:-apple-system,Arial;margin:0;background:#111;color:#eee}header{padding:10px 12px;background:#1d2a3a;position:sticky;top:0;z-index:2}
+h1{font-size:18px;margin:0}small{color:#9ab}.wrap{padding:10px}button{font-size:16px;padding:12px;margin:4px 0;border-radius:10px;border:0;background:#2d6cdf;color:#fff;width:100%}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.g button{margin:0}.red{background:#b3261e}.grey{background:#444}.green{background:#2e7d32}
+input,textarea,select{width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:8px;border:1px solid #555;background:#222;color:#eee;margin:4px 0}
+.e{border-bottom:1px solid #333;padding:6px 0;font-size:14px}.e b{color:#8cf}.tabs{display:flex;gap:4px}.tabs button{flex:1;padding:8px;font-size:14px}
+.hide{display:none}img.t{width:90px;border-radius:6px;margin:3px}#timer{font-size:28px;text-align:center}
+</style></head><body>
+<header><h1>PI Field <small id="caseLbl"></small></h1><div class="tabs"><button onclick="tab('log')">Log</button><button onclick="tab('veh')">Vehicle</button><button onclick="tab('serve')">Serve</button><button onclick="tab('safe')">Safety</button><button onclick="tab('case')">Case</button><button onclick="location.href='course/'">Study</button></div></header>
+<div class="wrap">
+<section id="log">
+ <div class="g">
+  <button onclick="quick('Subject came out of the address')">Came out</button><button onclick="quick('Subject went inside')">Went in</button>
+  <button onclick="quick('Subject got into vehicle')">Into vehicle</button><button onclick="quick('Subject driving, following in traffic')">Driving</button>
+  <button onclick="quick('Subject arrived at location')">Arrived</button><button onclick="quick('Subject carrying an item')">Carrying</button>
+  <button onclick="quick('Subject bending / lifting')">Bending / lifting</button><button onclick="quick('Subject walking')">Walking</button>
+  <button class="red" onclick="quick('LOST CONTACT with subject')">Lost contact</button><button class="green" onclick="quick('Contact regained')">Regained</button>
+ </div>
+ <textarea id="note" rows="3" placeholder="What you see - facts only. Tap the mic on the keyboard to speak."></textarea>
+ <div class="g"><button id="speakBtn" class="grey" onclick="speak()">Speak</button><button onclick="addNote()">Log it</button></div>
+ <label>Photo / video still <input type="file" accept="image/*" capture="environment" onchange="photo(this)"></label>
+ <label><input type="checkbox" id="gps" checked style="width:auto"> add my own location to entries</label>
+ <div id="entries"></div>
+</section>
+<section id="veh" class="hide">
+ <input id="vMake" placeholder="Make / model"><input id="vColour" placeholder="Colour"><input id="vRego" placeholder="Rego (number plate)" style="text-transform:uppercase">
+ <input id="vPeople" placeholder="Who is in it / clothing"><input id="vDir" placeholder="Direction / street">
+ <button onclick="vehicle()">Log vehicle sighting</button>
+ <h3>Person description</h3><input id="pClothes" placeholder="Clothing top / bottom / shoes"><input id="pOther" placeholder="Hair, build, items carried, companions">
+ <button onclick="person()">Log description</button>
+</section>
+<section id="serve" class="hide">
+ <h3>Serving attempt</h3><p style="font-size:13px">Logs time, your GPS position and a photo. Exported to the laptop with everything else (menu A &gt; F); it goes into the serving log.</p>
+ <input id="svDoc" placeholder="Document (e.g. Summons, Subpoena)"><input id="svAddr" placeholder="Address">
+ <select id="svRes"><option>not home</option><option>served personally</option><option>refused (left in presence)</option><option>wrong address / moved</option><option>no answer, card left</option><option>other</option></select>
+ <input id="svWho" placeholder="Person seen / served (name if given)"><textarea id="svDesc" rows="3" placeholder="Description: age, height, hair, clothing, what was said"></textarea>
+ <label style="font-size:14px">Photo of the door / person / document <input type="file" accept="image/*" capture="environment" id="svPhoto"></label>
+ <button class="green" onclick="serveLog()">Log this attempt</button>
+</section>
+<section id="safe" class="hide">
+ <p>If you don't tap "I'm OK" before the timer ends, the phone alarms and gets a message ready with your last location for your contact. Keep this page open.</p>
+ <input id="sName" placeholder="Safety contact name"><input id="sPhone" placeholder="Safety contact mobile" inputmode="tel">
+ <select id="sMins"><option>15</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select>
+ <div id="timer">--:--</div>
+ <div class="g"><button class="green" onclick="startSafe()">Start / I'm OK</button><button class="grey" onclick="stopSafe()">Stop</button></div>
+ <button class="red" onclick="sos()">Send my location now</button>
+</section>
+<section id="case" class="hide">
+ <input id="cId" placeholder="Case ID or name (from the laptop kit)"><input id="cSubject" placeholder="Subject / address (from the brief)">
+ <button onclick="saveCase()">Save case</button>
+ <button onclick="handover()">Shift handover summary</button>
+ <h3>My own route (for the follow log)</h3><p style="font-size:13px">Records YOUR position only, every 10 s, while this page is open. Never follow anyone in traffic: park, watch, and let the fixed cameras do the work.</p><button onclick="routeStart()">Start my route</button> <button onclick="routeStop()">Stop</button> <button onclick="routeGpx()">Export route (.gpx)</button> <span id="routeN"></span><br>
+ <button onclick="exportJson()">Export for the laptop (PI-Kit menu A > F)</button>
+ <button class="red" onclick="clearAll()">Clear this phone (after export)</button>
+ <p><small>Everything stays in this phone's browser until you export it. Nothing is sent anywhere.</small></p>
+ <pre id="hand" style="white-space:pre-wrap"></pre>
+</section>
+</div>
+<script>
+const S = { get(k, d) { try { return JSON.parse(localStorage.getItem('pi_' + k)) ?? d; } catch { return d; } }, set(k, v) { localStorage.setItem('pi_' + k, JSON.stringify(v)); } };
+let entries = S.get('entries', []), lastPos = null;
+function tab(t) { for (const s of document.querySelectorAll('section')) s.classList.toggle('hide', s.id !== t); }
+function stamp() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; }
+function where() { return new Promise((res) => { if (!document.getElementById('gps').checked || !navigator.geolocation) return res(null); navigator.geolocation.getCurrentPosition((p) => { lastPos = { lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy) }; S.set('lastPos', lastPos); res(lastPos); }, () => res(null), { enableHighAccuracy: true, timeout: 6000, maximumAge: 20000 }); }); }
+async function add(kind, text, extra) { const e = { t: stamp(), kind, text, ...(extra || {}) }; entries.unshift(e); S.set('entries', entries); draw(); if (navigator.vibrate) navigator.vibrate(40); const pos = await where(); if (pos) { e.pos = pos; S.set('entries', entries); draw(); } }
+function quick(t) { add('quick', t); }
+function addNote() { const v = document.getElementById('note').value.trim(); if (!v) return; add('note', v); document.getElementById('note').value = ''; }
+function vehicle() { const g = (i) => document.getElementById(i).value.trim(); add('vehicle', `Vehicle: ${g('vColour')} ${g('vMake')}, rego ${g('vRego').toUpperCase() || 'not seen'}; ${g('vPeople')}; ${g('vDir')}`); }
+function person() { const g = (i) => document.getElementById(i).value.trim(); add('description', `Description: ${g('pClothes')}; ${g('pOther')}`); }
+function photo(inp) { const f = inp.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); const s = Math.min(1, 1280 / Math.max(im.width, im.height)); c.width = im.width * s; c.height = im.height * s; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); add('photo', 'Photo taken', { img: c.toDataURL('image/jpeg', 0.8), name: f.name }); }; im.src = r.result; }; r.readAsDataURL(f); inp.value = ''; }
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function draw() { document.getElementById('caseLbl').textContent = S.get('case', {}).id || ''; document.getElementById('entries').innerHTML = entries.slice(0, 80).map((e) => `<div class=e><b>${e.t.slice(11)}</b> ${esc(e.text)}${e.pos ? ` <small>(${e.pos.lat},${e.pos.lon} ±${e.pos.acc}m)</small>` : ''}${e.img ? `<br><img class=t src="${e.img}">` : ''}</div>`).join(''); }
+// speaking: uses the phone's own speech recogniser when Safari offers it, otherwise the keyboard mic
+function speak() { const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { document.getElementById('note').focus(); alert('Tap the microphone on the keyboard to speak.'); return; } const r = new SR(); r.lang = 'en-AU'; r.interimResults = false; r.onresult = (ev) => { const t = ev.results[0][0].transcript; const n = document.getElementById('note'); n.value = (n.value + ' ' + t).trim(); if (/^log it\b|\blog it$/i.test(t)) { n.value = n.value.replace(/log it/ig, '').trim(); addNote(); } }; r.start(); }
+// safety check-in
+let due = 0, tick = null;
+function startSafe() { S.set('safe', { name: document.getElementById('sName').value, phone: document.getElementById('sPhone').value }); due = Date.now() + (+document.getElementById('sMins').value) * 60000; add('safety', 'Safety check-in: OK'); clearInterval(tick); tick = setInterval(run, 1000); run(); }
+function stopSafe() { due = 0; clearInterval(tick); document.getElementById('timer').textContent = '--:--'; }
+function run() { const left = Math.round((due - Date.now()) / 1000); if (left > 0) { document.getElementById('timer').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); return; } document.getElementById('timer').textContent = 'CHECK-IN MISSED'; if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 400]); clearInterval(tick); add('safety', 'Safety check-in MISSED'); sos(); }
+async function sos() { const s = S.get('safe', {}); const p = (await where()) || S.get('lastPos', null); const msg = `PI safety check: ${s.name ? s.name + ', ' : ''}I may need help. Last location: ${p ? 'https://maps.apple.com/?q=' + p.lat + ',' + p.lon : 'unknown'} at ${stamp()}`; if (!s.phone) { alert('Add a safety contact first.\n\n' + msg); return; } location.href = 'sms:' + encodeURIComponent(s.phone) + '&body=' + encodeURIComponent(msg); }
+function saveCase() { S.set('case', { id: document.getElementById('cId').value.trim(), subject: document.getElementById('cSubject').value.trim() }); draw(); }
+function handover() { const lost = entries.find((e) => /LOST CONTACT/.test(e.text)); const veh = entries.find((e) => e.kind === 'vehicle'); const desc = entries.find((e) => e.kind === 'description'); const last = entries[0];
+  document.getElementById('hand').textContent = `HANDOVER ${stamp()}\nCase: ${S.get('case', {}).id || '-'}\nSubject: ${S.get('case', {}).subject || '-'}\nLast entry: ${last ? last.t + ' ' + last.text : '-'}\n${lost ? 'Lost contact: ' + lost.t + (lost.pos ? ' at ' + lost.pos.lat + ',' + lost.pos.lon : '') + '\n' : ''}${veh ? 'Vehicle: ' + veh.text + '\n' : ''}${desc ? desc.text + '\n' : ''}Entries this shift: ${entries.length}`; }
+let rWatch = null, route = S.get('route', []);
+function routeStart() { if (!navigator.geolocation) return alert('No GPS on this device'); let last = 0; rWatch = navigator.geolocation.watchPosition((p) => { if (Date.now() - last < 10000) return; last = Date.now(); route.push({ t: new Date(p.timestamp).toISOString(), lat: +p.coords.latitude.toFixed(6), lon: +p.coords.longitude.toFixed(6) }); S.set('route', route); document.getElementById('routeN').textContent = route.length + ' points'; }, () => {}, { enableHighAccuracy: true, maximumAge: 5000 }); add('note', 'Own route recording started'); }
+function routeStop() { if (rWatch !== null) navigator.geolocation.clearWatch(rWatch); rWatch = null; add('note', 'Own route recording stopped (' + route.length + ' points)'); }
+function routeGpx() { const g = '<?xml version="1.0"?><gpx version="1.1" creator="PI Field"><trk><name>my route</name><trkseg>' + route.map((p) => `<trkpt lat="${p.lat}" lon="${p.lon}"><time>${p.t}</time></trkpt>`).join('') + '</trkseg></trk></gpx>'; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([g], { type: 'application/gpx+xml' })); a.download = 'my-route-' + Date.now() + '.gpx'; document.body.appendChild(a); a.click(); if (confirm('Clear the saved route from this phone?')) { route = []; S.set('route', route); document.getElementById('routeN').textContent = ''; } }
+function serveLog() { const g = (i) => document.getElementById(i).value.trim(); const res = document.getElementById('svRes').value; const extra = { serve: { document: g('svDoc'), address: g('svAddr'), result: res, person: g('svWho'), description: g('svDesc') } }; const text = `Serving attempt: ${g('svDoc') || 'document'} at ${g('svAddr') || 'address'}: ${res}${g('svWho') ? ', person: ' + g('svWho') : ''}${g('svDesc') ? '. ' + g('svDesc') : ''}`; const f = document.getElementById('svPhoto').files[0];
+  const done = (img) => { if (img) extra.img = img; add('serve', text, extra); for (const i of ['svWho', 'svDesc']) document.getElementById(i).value = ''; document.getElementById('svPhoto').value = ''; alert('Attempt logged'); };
+  if (!f) return done(null); const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); const sc = Math.min(1, 1600 / Math.max(im.width, im.height)); c.width = im.width * sc; c.height = im.height * sc; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); done(c.toDataURL('image/jpeg', 0.85)); }; im.src = r.result; }; r.readAsDataURL(f); }
+function exportJson() { const data = { app: 'PI Field', exported: stamp(), case: S.get('case', {}), entries: [...entries].reverse() }; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `PI-Field-${(data.case.id || 'case').replace(/[^\w-]/g, '')}-${Date.now()}.json`; document.body.appendChild(a); a.click(); }
+function clearAll() { if (confirm('Clear all entries on this phone? Export first.')) { entries = []; S.set('entries', entries); draw(); } }
+const sv = S.get('safe', {}); document.getElementById('sName').value = sv.name || ''; document.getElementById('sPhone').value = sv.phone || ''; const cv = S.get('case', {}); document.getElementById('cId').value = cv.id || ''; document.getElementById('cSubject').value = cv.subject || ''; draw();
+</script></body></html>

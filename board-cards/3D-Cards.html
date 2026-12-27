@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Board Reader - Step Cards</title>
+<style>
+:root{
+ --bg:#0c1016; --bg2:#121926; --card:#182334; --card2:#1f2d42; --ink:#eaf1fb; --dim:#9fb2cc;
+ --line:#2a3a52; --accent:#4cc9f0; --good:#5fd38b; --warn:#ffcf5c; --bad:#ff6b6b; --brand:#7aa2ff;
+}
+@media (prefers-color-scheme: light){
+ :root{ --bg:#eef2f8; --bg2:#e3e9f2; --card:#ffffff; --card2:#f4f7fc; --ink:#101826; --dim:#4a5a72;
+  --line:#d4ddea; --accent:#0e7fa8; --good:#1e8a52; --warn:#9a6b00; --bad:#c0362c; --brand:#2f5bd0;}
+}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:
+ radial-gradient(1200px 600px at 80% -10%,var(--bg2),var(--bg)) fixed;color:var(--ink);}
+header{padding:22px 20px 10px;max-width:1100px;margin:0 auto;}
+h1{margin:0 0 4px;font-size:26px;letter-spacing:.3px}
+.sub{color:var(--dim);font-size:14px;max-width:760px}
+.wrap{max-width:1100px;margin:0 auto;padding:10px 16px 60px;display:grid;grid-template-columns:230px 1fr;gap:20px}
+nav{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;gap:6px}
+nav button{all:unset;cursor:pointer;padding:10px 12px;border-radius:10px;color:var(--dim);font-size:14px;border:1px solid transparent}
+nav button:hover{background:var(--card)}
+nav button.on{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:0 2px 0 var(--accent)}
+.panel{display:none;animation:fade .25s ease}
+.panel.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.deck{perspective:1400px;display:grid;gap:18px}
+.card{background:linear-gradient(160deg,var(--card),var(--card2));border:1px solid var(--line);border-radius:16px;
+ padding:18px 20px;box-shadow:0 18px 40px -22px rgba(0,0,0,.8),0 2px 0 rgba(255,255,255,.03) inset;
+ transform:rotateX(2deg);transform-style:preserve-3d;transition:transform .3s,box-shadow .3s}
+.card:hover{transform:rotateX(0) translateY(-3px);box-shadow:0 28px 55px -22px rgba(0,0,0,.85)}
+.card h2{margin:0 0 2px;font-size:19px}
+.card .tag{display:inline-block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--brand);margin-bottom:8px}
+.steps{counter-reset:s;list-style:none;margin:10px 0 0;padding:0}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 46px;margin:8px 0;background:rgba(127,162,255,.06);
+ border:1px solid var(--line);border-radius:12px}
+.steps li::before{content:counter(s);position:absolute;left:10px;top:9px;width:26px;height:26px;border-radius:50%;
+ background:var(--accent);color:#04121a;font-weight:700;display:grid;place-items:center;font-size:13px}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:4px 14px;margin:6px 0}
+.kv div:nth-child(odd){color:var(--dim)}
+.note{border-left:3px solid var(--warn);background:rgba(255,207,92,.08);padding:9px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:14px}
+.stop{border-left:3px solid var(--bad);background:rgba(255,107,107,.09);padding:9px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:14px}
+.ok{border-left:3px solid var(--good);background:rgba(95,211,139,.09);padding:9px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:14px}
+code{background:rgba(127,162,255,.12);padding:1px 6px;border-radius:6px;font-size:13px}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border:1px solid var(--line);border-radius:20px;color:var(--dim);margin:2px 4px 2px 0}
+b.g{color:var(--good)} b.w{color:var(--warn)} b.r{color:var(--bad)}
+footer{max-width:1100px;margin:0 auto;padding:0 20px 40px;color:var(--dim);font-size:13px}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}nav{position:static;flex-direction:row;flex-wrap:wrap}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Board Reader - bench step cards</h1>
+ <div class="sub">Your offline bench reference for reading memory off your own boards with a programmer and a clip. Tap a section on the left. Every step is one small thing. Anything that needs the exact chip or pin waits on your photos, and that step is marked. Your own equipment only. Part of your Archangel lab.</div>
+</header>
+<div class="wrap">
+ <nav id="nav"></nav>
+ <main id="main"></main>
+</div>
+<footer>Built for Mic's lab. Your own equipment only: back up, repair and study your own boards. Where a step needs the exact chip or pin, send a clear photo and you'll get the exact answer before you touch anything.</footer>
+<script>
+const S = [
+["overview","Start here", `
+ <div class="deck">
+  <div class="card"><span class="tag">What this lab does</span><h2>Read the memory off your own boards, safely</h2>
+   <div class="kv">
+    <div>The idea</div><div>Clip a programmer onto a memory chip, read what's on it to a file, and keep that file as a backup. No soldering for most chips.</div>
+    <div>Why</div><div>Back up a device before you repair it, bring a bricked board back, or study how your own gear works.</div>
+    <div>Golden rule</div><div><b class="g">Read is always safe.</b> <b class="r">Write and Erase are what brick a chip</b> - never do them without two verified backups.</div>
+   </div>
+   <ul class="steps">
+    <li>Identify the chip (Chip finder card).</li>
+    <li>Find pin 1 and the voltage (Programmer card).</li>
+    <li>Clip on and read it twice; check the two reads match (Read twice &amp; verify).</li>
+    <li>Then study or restore it (binwalk &amp; Ghidra, or a reflash to repair).</li>
+   </ul>
+   <div class="stop"><b class="r">Your own devices only.</b> This is for backing up, repairing and learning from gear you own. Breaking into someone else's locked device or account, pulling their passwords or keys, or cracking pay-TV is where it stops.</div>
+  </div>
+ </div>`],
+
+["programmer","Programmer &amp; clip", `
+ <div class="deck">
+  <div class="card"><span class="tag">The kit</span><h2>The CH341A programmer and the SOIC clip</h2>
+   <div class="kv">
+    <div>Programmer</div><div>A cheap <b>CH341A</b> USB board is the standard. It talks SPI/I2C to the chip.</div>
+    <div>Clip</div><div>A <b>SOIC-8 test clip</b> (aim for a Pomona 5250) bites onto an 8-leg chip - no soldering.</div>
+    <div>Voltage</div><div>Most flash is <b>3.3V</b>. Many CH341A clones push ~5V, which can harm a 3.3V chip, and 1.8V parts need a <b>1.8V adapter</b>.</div>
+   </div>
+   <div class="note"><b class="w">The mod worth knowing.</b> Stock clones can put ~5V on the chip. For a quick read of a 3.3V chip it's often fine, but the safe fix is the "3.3V mod". Send a clear top photo of your programmer and I'll say if yours needs it and exactly which point to change - I won't guess your board.</div>
+  </div>
+  <div class="card"><span class="tag">General read - any chip</span><h2>Clip on and read a chip to a file</h2>
+   <ul class="steps">
+    <li>Install the free software (Software card). Plug the programmer into USB.</li>
+    <li>Find <b>pin 1</b> on the chip (dot or notch). Line up the clip's pin-1 side (red wire) with it.</li>
+    <li>Clip on squarely so all 8 jaws sit on the 8 legs. Push the clip cable onto the programmer header, pin 1 to pin 1.</li>
+    <li>Press <b>Detect</b> / <b>Auto</b>. It should name the chip (25-series = SPI flash, 24-series = I2C EEPROM).</li>
+    <li>No detect? Reseat the clip, press gently, check pin 1 at both ends. Bad contact is the usual cause.</li>
+    <li>Press <b>Read</b>. Save as <code>device-chip-date-read1.bin</code>.</li>
+    <li>Read again as <code>read2.bin</code>. If the two match, the read is good - that's your backup.</li>
+   </ul>
+   <div class="stop"><b class="r">Do not press Write or Erase</b> until two matching backups are saved in two places. Write is how chips get bricked.</div>
+  </div>
+ </div>`],
+
+["chipfinder","Chip finder", `
+ <div class="deck">
+  <div class="card"><span class="tag">Read the numbers off the chip</span><h2>What family is it?</h2>
+   <div class="kv">
+    <div>Starts 25</div><div><b>SPI NOR flash</b> (W25Q, MX25, GD25, EN25, S25FL, SST25). 8 pins, usually 3.3V. Holds firmware.</div>
+    <div>Starts 24</div><div><b>I2C EEPROM</b> (24C02-24C512). Holds small settings/EDID. SDA, SCL, WP pins.</div>
+    <div>Starts 93</div><div><b>Microwire EEPROM</b> (93C46-93C86). Tiny settings. Has an ORG pin.</div>
+    <div>Maker letters</div><div>W=Winbond, MX=Macronix, GD=GigaDevice, EN=Eon, AT=Atmel/Microchip, SST=Microchip, S25=Spansion/Infineon.</div>
+    <div>Size</div><div>The number is Mbit. Divide by 8 for MByte (W25Q64 = 64 Mbit = 8 MByte).</div>
+    <div>1.8V warning</div><div>A 'W' suffix (e.g. W25Q..W) often means a <b class="w">1.8V</b> part - use a 1.8V adapter.</div>
+   </div>
+   <div class="note">Big flat chips with no legs (WSON/BGA/TSOP) can't be read with a leg clip - they need a socket, ISP pads, or desoldering. Send a photo and you'll get the exact package and plan.</div>
+  </div>
+ </div>`],
+
+["verify","Read twice &amp; verify", `
+ <div class="deck">
+  <div class="card"><span class="tag">The habit that saves devices</span><h2>Two reads, one checksum</h2>
+   <ul class="steps">
+    <li>Read the chip to <code>read1.bin</code>, then again to <code>read2.bin</code> without moving the clip.</li>
+    <li>Compare them. Same size and same <b>SHA-256</b> = a good, trustworthy read.</li>
+    <li>Different? It's almost always <b>contact</b> or <b>in-circuit loading</b>, not the chip. Reseat and read again.</li>
+    <li>Save the verified file as your backup, in <b>two places</b>.</li>
+    <li>Only now is it safe to think about Write/Erase - and only with the backup in hand.</li>
+   </ul>
+   <div class="ok">The <b>Dump manager</b> (Board-Lab.bat on the laptop) does this for you: it hashes each read, tells you if the two match, keeps dated backups and remembers every device.</div>
+  </div>
+ </div>`],
+
+["software","Free software", `
+ <div class="deck">
+  <div class="card"><span class="tag">All free, no paid tools</span><h2>What you install on the laptop</h2>
+   <div class="kv">
+    <div>Read/write chips</div><div><b>NeoProgrammer</b> or <b>AsProgrammer</b> (Windows) for the CH341A. <b>flashrom</b> on Linux/Mac/Pi.</div>
+    <div>See inside firmware</div><div><b>binwalk</b> (extract filesystems), <b>strings</b> (find text).</div>
+    <div>Study the code</div><div><b>Ghidra</b> (free) - disassemble and read firmware.</div>
+    <div>Serial console</div><div><b>PuTTY</b> or <b>Tera Term</b> + a cheap USB-to-serial adapter for UART.</div>
+    <div>Logic analyzer</div><div><b>PulseView</b> (sigrok) with a cheap analyzer to find pads.</div>
+   </div>
+   <div class="note"><b class="w">iPad/phone:</b> the CH341A has no iPad app - chip work is laptop/PC only (Windows best, or flashrom on Linux/Mac/Pi). The phone is for these cards and datasheets at the bench.</div>
+  </div>
+ </div>`],
+
+["laptop","Laptop BIOS/EC", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your own laptop</span><h2>Read the laptop's BIOS or EC flash</h2>
+   <ul class="steps">
+    <li>It's your laptop, so it's allowed - but a bad write bricks it, so we take a verified backup first and go slow.</li>
+    <li>Power off, battery out where you can, open the base. Find a <b>SOIC-8 SPI flash</b> near the CPU (BIOS) or the EC chip.</li>
+    <li>Photograph it close and clear. Send the photo - you'll get the exact part, pin 1 and voltage before you clip.</li>
+    <li>Clip on, read twice, verify, back up (Read twice &amp; verify).</li>
+    <li>If it reads badly in-circuit, we power only the chip or read it out-of-circuit.</li>
+   </ul>
+   <div class="note">A corrupted BIOS is the classic "dead laptop that isn't dead" - a verified backup now means you can always put it back.</div>
+  </div>
+ </div>`],
+
+["router","Router", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your own router</span><h2>Read a router's flash</h2>
+   <ul class="steps">
+    <li>Unplug it. Open the case; the flash is usually a <b>25-series SPI</b> chip near the main SoC.</li>
+    <li>Routers often read fine <b>in-circuit</b> - try the clip first. If reads differ each time, hold the SoC in reset or read out-of-circuit.</li>
+    <li>Read twice, verify, back up.</li>
+    <li>Most routers also have <b>UART pads</b> - a boot log there tells you a lot (UART card).</li>
+    <li>Study with binwalk/Ghidra, or restore a backup to recover a bricked unit.</li>
+   </ul>
+   <div class="note">Send a board photo and you'll get the likely flash and pin 1 for your model before you clip.</div>
+  </div>
+ </div>`],
+
+["tv","TV board", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your own TV</span><h2>Read a TV mainboard's memory</h2>
+   <ul class="steps">
+    <li>Mains off and unplugged; bring the board to the bench. <b class="r">Big capacitors hold charge</b> - treat the power section with care.</li>
+    <li>Settings usually sit in an <b>EEPROM</b> (24-series); firmware in a <b>flash</b> (25-series) or eMMC.</li>
+    <li>Photograph the board - you'll get the exact chips and pin 1.</li>
+    <li>Clip the EEPROM/flash, read twice, verify, back up.</li>
+    <li>A corrupted EEPROM is a common "no picture / stuck logo" fault; a backup lets you restore it.</li>
+   </ul>
+   <div class="stop"><b class="r">Never work on a live TV board.</b> Unplug and discharge first.</div>
+  </div>
+ </div>`],
+
+["stb","Set-top box", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your own box</span><h2>Read a set-top box / receiver board</h2>
+   <ul class="steps">
+    <li>Power off and open it. Firmware is in a <b>25-series flash</b> or an <b>eMMC</b> (NAND + controller).</li>
+    <li>SPI flash: clip, read twice, verify. eMMC: a clip can't do it - it needs an eMMC adapter or ISP pads.</li>
+    <li>Watch the voltage - some boxes use 1.8V parts (use the adapter).</li>
+    <li>Back up before any repair, then study or reflash.</li>
+   </ul>
+   <div class="stop"><b class="r">The line:</b> reading your own box to back up or repair it is fine. Cracking pay-TV, card-sharing, or lifting broadcast keys is not something this lab does.</div>
+  </div>
+ </div>`],
+
+["camera","Ring camera", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your Ring Floodlight Cam</span><h2>Dump the camera's firmware with the clip</h2>
+   <div class="stop"><b class="r">Don't open it yet.</b> It's mains-powered and it's your only camera. We open it together, step by step, when the kit's in hand.</div>
+   <ul class="steps">
+    <li><b>Power off at the breaker</b> that feeds the floodlight, and prove the light is dead before touching it.</li>
+    <li>Unscrew the unit, bring it to the bench, open the housing.</li>
+    <li><b>Photograph the board</b>, both sides, every chip, close and clear. Send the photos.</li>
+    <li>I identify the flash. <b class="g">SOIC-8 SPI flash</b> = the clip works. <b class="w">eMMC/NAND soldered down</b> = a clip can't; we fall back to UART pads.</li>
+    <li>Clip the flash, read twice, verify, back up. Then binwalk + Ghidra on the laptop.</li>
+   </ul>
+   <div class="note"><b class="w">Honest about the goal:</b> dumping the firmware is step one, not "offline recording done". The camera has no local recording and its firmware is likely signed/locked. The dump lets us study whether offline recording is even reachable - it may hit the signed-firmware wall. I won't pretend otherwise.</div>
+  </div>
+ </div>`],
+
+["alarm","Alarm (DL-250)", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your DAS DL-250 panel</span><h2>Recover the installer code from the chip - no reset</h2>
+   <div class="stop"><b class="r">Your own panel.</b> The installer changed the code and won't hand it over. Reading your own EEPROM gets your code back and keeps your whole setup. Owner route only, no brute force.</div>
+   <div class="kv">
+    <div>The chip</div><div><b>U9 = Microchip 24LC16B</b>, an 8-pin I2C EEPROM, top-left of the board by the <b>EEPROM PROG</b> silkscreen. It holds the programming and the codes.</div>
+    <div>Pin 1</div><div>The corner with the small dot (red ring in the photo). The clip's <b>red wire</b> goes there.</div>
+   </div>
+   <img src="img/dl250-chip.png" alt="Where the clip goes: U9 24LC16B, pin 1 marked" style="width:100%;border-radius:12px;border:1px solid var(--line);margin:10px 0">
+   <ul class="steps">
+    <li><b>Power the panel off first:</b> switch off/unplug the AC transformer, then unclip the battery (red/black leads). Keep clear of the transformer and AC terminals.</li>
+    <li>Clip the CH341A onto U9, all 8 legs, <b>red wire to pin 1</b> (the dot).</li>
+    <li>In AsProgrammer / NeoProgrammer choose <b>24C16 / 24LC16</b>, press <b>Read</b>. Save as <code>dl250-read1.bin</code>.</li>
+    <li>Read again as <code>dl250-read2.bin</code>. If the two match, it's a clean read and your full backup - keep two copies.</li>
+    <li>Find the codes in the dump: if the master is still factory <b>1234</b> it shows as a clear pattern that pins down where the codes sit; the installer code is beside it.</li>
+    <li>Enter program mode with the installer code. Your zones and settings stay exactly as they are.</li>
+   </ul>
+   <div class="note"><b class="w">Reset options (these WIPE your zone programming, so read/back up first):</b> the 5-pin <b>PROGRAMMER</b> header by terminals 3-5 takes a DSC plug-in programmer (FS-4610), then <b>950#</b> forces defaults; or from inside program mode, <b>950</b> then <b>#</b>. There is no power-down or jumper hardware default on the DL-250.</div>
+  </div>
+ </div>`],
+
+["generic","Any board", `
+ <div class="deck">
+  <div class="card"><span class="tag">An unknown board</span><h2>The recipe for any board you own</h2>
+   <ul class="steps">
+    <li><b>Make it safe:</b> unplug; if mains, off at the breaker and proved dead; discharge big caps.</li>
+    <li><b>Find the memory:</b> an 8-leg chip near the main processor is usually it.</li>
+    <li><b>Identify it:</b> read the numbers (Chip finder). 25 = SPI flash, 24 = I2C EEPROM.</li>
+    <li><b>Find pin 1</b> (dot/notch) and the <b>voltage</b> (datasheet).</li>
+    <li><b>Clip, read twice, verify, back up.</b></li>
+    <li><b>Then</b> study (binwalk/Ghidra) or restore (reflash the backup).</li>
+   </ul>
+   <div class="note">When in doubt at any step, photograph it - you'll get the exact chip, pin and voltage before you touch anything. No guessed numbers.</div>
+  </div>
+ </div>`],
+
+["uart","UART &amp; live RAM", `
+ <div class="deck">
+  <div class="card"><span class="tag">Reading a running board</span><h2>UART, JTAG and what "read the RAM" really means</h2>
+   <div class="kv">
+    <div>UART</div><div>A serial console - often 3-4 pads: <b>TX, RX, GND</b> (and sometimes VCC). A USB-to-serial adapter + PuTTY reads the boot log, often at <b>115200</b> baud.</div>
+    <div>Live RAM</div><div>True RAM reading is done on a <b>running</b> board through <b>JTAG/SWD</b> debug ports with OpenOCD - not from the flash chip.</div>
+    <div>Flash vs RAM</div><div>Data at rest (firmware, keys, settings) lives in the <b>flash/EEPROM</b> - that's what the clip reads. RAM holds what's running right now.</div>
+   </div>
+   <ul class="steps">
+    <li>Find the pads with a logic analyzer (PulseView) if they're not labelled.</li>
+    <li>Connect TX-RX crossed, share GND, pick the baud, watch the boot log.</li>
+    <li>JTAG/SWD on your own board: OpenOCD can read live memory/registers for study and repair.</li>
+   </ul>
+   <div class="stop"><b class="r">Your own boards only</b>, powered and handled safely.</div>
+  </div>
+ </div>`],
+
+["analysis","binwalk &amp; Ghidra", `
+ <div class="deck">
+  <div class="card"><span class="tag">What's inside the dump</span><h2>Study a firmware image (your own)</h2>
+   <ul class="steps">
+    <li>Work on a <b>copy</b>; keep the original dump untouched.</li>
+    <li><code>binwalk image.bin</code> - scans for filesystems and headers. <code>binwalk -e</code> extracts them.</li>
+    <li>High <b>entropy</b> = compressed or encrypted. Note it; don't fight it blind.</li>
+    <li><code>strings image.bin</code> - pulls out URLs, versions, config hints.</li>
+    <li>Open it in <b>Ghidra</b>: set the CPU architecture and load address, then read the functions.</li>
+    <li>Compare two firmware versions by diffing to see what changed.</li>
+   </ul>
+   <div class="stop"><b class="r">For understanding and repairing your own device.</b> A signed/encrypted image still can't be bypassed, and breaking someone else's security isn't what this is for.</div>
+  </div>
+ </div>`],
+
+["recovery","Data recovery", `
+ <div class="deck">
+  <div class="card"><span class="tag">Weak drives and chips</span><h2>Recover data with the least stress on the media</h2>
+   <ul class="steps">
+    <li><b class="r">A clicking or dead-silent drive is physically damaged</b> - keep it <b>off</b>. Each power-on can destroy more. Software can't fix that; a lab can.</li>
+    <li>For a readable-but-weak drive: image it once with <b>ddrescue</b> - it copies the easy parts first, skips bad spots, and keeps a <b>map</b> so it can resume (or finish on a second drive).</li>
+    <li>Work on the image, not the drive.</li>
+    <li>Pull files back with <b>PhotoRec</b> (carves files) and <b>TestDisk</b> (repairs partitions), even with a broken folder structure.</li>
+    <li>Flash/EEPROM on a dead board can also be clipped and imaged to recover what's stored.</li>
+   </ul>
+  </div>
+ </div>`],
+
+["analyse","Analyse a dump", `
+ <div class="deck">
+  <div class="card"><span class="tag">Offline, on your PC</span><h2>Look inside a dump - no laptop tools needed</h2>
+   <ul class="steps">
+    <li>Run <b>Analyze-Dump.bat</b> and give it your own .bin.</li>
+    <li><b>Entropy</b> near 8.0 = a part is compressed or encrypted; near 0 = blank.</li>
+    <li><b>Failed-read warning</b> if every byte is the same (power, contact, wrong chip).</li>
+    <li><b>Readable text</b> - versions, URLs, MAC addresses, config hints.</li>
+    <li><b>Filesystems</b> found with their offsets (squashfs, jffs2, gzip, zip...).</li>
+   </ul>
+   <div class="stop">Every analysis is saved as a report you can keep.</div>
+  </div>
+ </div>`],
+
+["codefinder","Find a code", `
+ <div class="deck">
+  <div class="card"><span class="tag">Your own EEPROM</span><h2>Find a stored code without a reset</h2>
+   <ul class="steps">
+    <li>Read the chip, save as <b>before.bin</b> (read twice, verify).</li>
+    <li>Change <b>one digit</b> of the code on the keypad (you can change it back after).</li>
+    <li>Read again, save as <b>after.bin</b>.</li>
+    <li>Analyze-Dump.bat &rarr; <b>3 Code finder</b> &rarr; before.bin + after.bin. The changed byte IS the code.</li>
+    <li>Then <b>4 Hex view</b> at that offset to read the value.</li>
+   </ul>
+   <div class="stop"><b class="r">Recovering your own code from your own chip</b> - not defeating anyone's security.</div>
+  </div>
+ </div>`],
+
+["carvehex","Carve &amp; hex", `
+ <div class="deck">
+  <div class="card"><span class="tag">Pull pieces out / read bytes</span><h2>Carve a filesystem, read any offset</h2>
+   <ul class="steps">
+    <li><b>Carve</b> (option 6): save a squashfs/jffs2/gzip/zip blob to its own file, then open it with 7-Zip or binwalk.</li>
+    <li><b>Hex view</b> (option 4): read any offset as hex + text.</li>
+    <li><b>Find</b> (option 5): search for text or a hex pattern across the dump.</li>
+    <li><b>Diff</b> (option 2): compare two reads to see exactly what changed.</li>
+   </ul>
+  </div>
+ </div>`],
+
+["tools","Tools &amp; watch", `
+ <div class="deck">
+  <div class="card"><span class="tag">Free, auto, your own gear</span><h2>Keep the tools current - and let it learn</h2>
+   <div class="kv">
+    <div>Update-Tools</div><div>Gets/updates flashrom, AsProgrammer, the CH341A software, minipro, 7-Zip - <b>no questions</b>, keeps a backup to roll back.</div>
+    <div>Board-Watch</div><div>Daily: new tools, new chip support and firmware-reading research, <b>learned</b> and saved day&rarr;month&rarr;year, with a dashboard.</div>
+    <div>The line</div><div>It skips anything about breaking others' security, keys or accounts.</div>
+   </div>
+  </div>
+ </div>`],
+
+["safety","Safety &amp; the line", `
+ <div class="deck">
+  <div class="card"><span class="tag">Mains &amp; static</span><h2>Staying safe</h2>
+   <ul class="steps">
+    <li><b>Mains:</b> off at the breaker, proved dead with a meter you first tested on a known-live source. Earth wire is green/yellow.</li>
+    <li><b>Capacitors</b> hold a dangerous charge after power off - discharge big ones first.</li>
+    <li><b>Static (ESD):</b> wrist strap grounded through ~1M&Omega;; handle chips by the body, store in antistatic bags.</li>
+    <li><b>Wrong voltage</b> fries chips - confirm 3.3V vs 1.8V from the datasheet.</li>
+    <li><b>Backwards clip</b> (wrong pin 1) damages chips - check both ends every time.</li>
+    <li><b>Bricking:</b> never Write/Erase without two verified backups.</li>
+    <li><b>Beyond you:</b> if a mains step feels unsafe, stop and call a licensed electrician.</li>
+   </ul>
+  </div>
+  <div class="card"><span class="tag">The line this lab holds</span><h2>Your own gear, to back up, repair and learn</h2>
+   <div class="kv">
+    <div>Allowed</div><div>Reading, backing up, repairing and studying the firmware on devices <b>you own</b>.</div>
+    <div>Not done here</div><div>Breaking into someone else's locked device or account, pulling their passwords/keys to get in, defeating secure boot or encryption, cracking pay-TV or card-sharing.</div>
+    <div>Exact pins</div><div>No made-up numbers. When a device is open, photograph it and you'll get the exact chip, pin 1 and voltage - checked before you touch anything.</div>
+   </div>
+  </div>
+ </div>`]
+];
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+S.forEach(([id,label,html],i)=>{
+ const b=document.createElement('button');b.innerHTML=label;b.dataset.id=id;if(i==0)b.classList.add('on');
+ b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');window.scrollTo({top:0,behavior:'smooth'});};
+ nav.appendChild(b);
+ const p=document.createElement('section');p.className='panel'+(i==0?' on':'');p.id='p-'+id;p.innerHTML=html;main.appendChild(p);
+});
+</script>
+</body>
+</html>
